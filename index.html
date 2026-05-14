@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador Final - Mayo a Junio 2026</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .metric-label {
+            color: #999;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-item {
+            margin-bottom: 20px;
+        }
+
+        .progress-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 10px;
+        }
+
+        .sections-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .section-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            flex-wrap: wrap;
+        }
+
+        .section-progress-bar {
+            width: 150px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .section-progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 0.5s ease;
+        }
+
+        .section-content {
+            padding: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .task-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .task-item.completed {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+            opacity: 0.7;
+        }
+
+        .task-item.priority-high {
+            border-left-color: #e74c3c;
+            background: #fdeaea;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: white;
+        }
+
+        .task-checkbox.checked {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .task-date {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .task-hours {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .task-progress {
+            background: #f0f0f0;
+            padding: 4px 10px;
+            border-radius: 15px;
+            color: #666;
+        }
+
+        .task-mini-progress {
+            width: 100%;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .task-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        .task-edit-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .task-item:hover .task-edit-icon {
+            opacity: 1;
+        }
+
+        .task-edit-icon:hover {
+            background: #764ba2;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .summary-title {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .recommendation-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-text {
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .recommendation-card.warning {
+            background: linear-gradient(135deg, #ff9800, #e68900);
+        }
+
+        .recommendation-card.danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .pending-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .pending-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pending-item {
+            background: #fdeaea;
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .pending-name {
+            font-weight: 600;
+            color: #c62828;
+        }
+
+        .pending-info {
+            font-size: 0.85em;
+            color: #d32f2f;
+            margin-top: 5px;
+        }
+
+        .pending-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #e74c3c;
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+        }
+
+        .pending-checkbox.checked {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: #999;
+        }
+
+        /* MODAL STYLES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .form-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .form-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .form-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .percentage-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .percentage-bar {
+            flex: 1;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .percentage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .percentage-text {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95em;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .comments-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            background: #f8f9ff;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .comment:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-cancel:hover {
+            background: #d0d0d0;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-content {
+                max-height: 300px;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Organizador Completo con Seguimiento Detallado</h1>
+            <p>14 de mayo - 12 de junio 2026 | Porcentaje y Comentarios</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- COLUMNA IZQUIERDA -->
+            <div class="left-column">
+                <!-- RESUMEN GENERAL -->
+                <div class="card">
+                    <div class="card-title">📈 Resumen General</div>
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <div class="metric-label">Total de Tareas</div>
+                            <div class="metric-value" id="totalTasks">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Completadas</div>
+                            <div class="metric-value" id="completedTasks">0</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Horas Totales</div>
+                            <div class="metric-value" id="totalHours">0h</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Horas Completadas</div>
+                            <div class="metric-value" id="completedHours">0h</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROGRESO GENERAL -->
+                <div class="card">
+                    <div class="card-title">🎯 Progreso General</div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Tareas Completadas</span>
+                            <span id="tasksPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="tasksProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Horas Invertidas</span>
+                            <span id="hoursPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="hoursProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Tareas Prioritarias</span>
+                            <span id="priorityPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="priorityProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-label">
+                            <span>Progreso General (Tareas + Horas)</span>
+                            <span id="overallPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="overallProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RECOMENDACIÓN -->
+                <div id="recommendationCard" class="recommendation-card">
+                    <div class="recommendation-title">💡 Recomendación</div>
+                    <div class="recommendation-text" id="recommendation"></div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="right-column">
+                <!-- GRÁFICOS -->
+                <div class="card">
+                    <div class="card-title">📊 Análisis Visual</div>
+                    <div class="chart-container">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- TAREAS PENDIENTES PRIORITARIAS -->
+                <div class="pending-section">
+                    <div class="card-title">⚠️ Tareas Pendientes Prioritarias</div>
+                    <div class="pending-list" id="pendingPriority"></div>
+                </div>
+
+                <!-- RESUMEN RÁPIDO -->
+                <div class="summary-card">
+                    <div class="summary-title">📋 Resumen Rápido</div>
+                    <div class="summary-item">
+                        <div class="summary-label">Pendientes Prioritarias</div>
+                        <div class="summary-value" id="pendingPriorityCount">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Horas Pendientes</div>
+                        <div class="summary-value" id="pendingHoursDisplay">0h</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Días Restantes</div>
+                        <div class="summary-value" id="daysRemaining">0</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Promedio Diario</div>
+                        <div class="summary-value" id="dailyAverage">0h/día</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIONES DE TAREAS POR CATEGORÍA -->
+        <div class="sections-container" id="sectionsContainer"></div>
+    </div>
+
+    <!-- MODAL DE EDICIÓN -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle"></div>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+
+            <div class="form-group">
+                <label>Porcentaje de Avance: <span id="percentageValue">0</span>%</label>
+                <input type="range" id="percentageSlider" min="0" max="100" value="0" onchange="updatePercentageDisplay()">
+                <div class="percentage-display">
+                    <div class="percentage-bar">
+                        <div class="percentage-fill" id="percentageFill" style="width: 0%"></div>
+                    </div>
+                    <div class="percentage-text" id="percentageText">0%</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Notas y Comentarios:</label>
+                <textarea id="commentText" placeholder="Agrega tus comentarios sobre el progreso de esta tarea..."></textarea>
+            </div>
+
+            <div class="comments-section" id="commentsSection" style="display: none;">
+                <div class="comments-title">📝 Comentarios Anteriores:</div>
+                <div class="comments-list" id="commentsList"></div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-save" onclick="saveTaskDetails()">Guardar Cambios</button>
+                <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startDate = new Date(2026, 4, 14);
+        const endDate = new Date(2026, 5, 12);
+
+        const priorityTasks = [
+            { id: 'p1', name: 'Entrega del proyecto final de filosofía', hours: 5, completed: false, priority: 'high', assignedDay: 0, category: 'Entregas Prioritarias', percentage: 0, comments: [] },
+            { id: 'p2', name: 'Proyecto Final de Hector', hours: 10, completed: false, priority: 'high', assignedDay: 1, category: 'Entregas Prioritarias', percentage: 0, comments: [] },
+            { id: 'p3', name: 'Exposición Final de Seminario', hours: 6, completed: false, priority: 'high', assignedDay: 2, category: 'Presentaciones', percentage: 0, comments: [] },
+            { id: 'p4', name: 'Exposición Articulo', hours: 4, completed: false, priority: 'high', assignedDay: 3, category: 'Presentaciones', percentage: 0, comments: [] },
+            { id: 'p5', name: 'Reunión con asesor Sergio Tinoco (Protocolo + Avance)', hours: 10, completed: false, priority: 'high', assignedDay: 4, category: 'Titulación', percentage: 0, comments: [] },
+            { id: 'p6', name: 'Avances de página Web para trabajo', hours: 4, completed: false, priority: 'high', assignedDay: 5, category: 'Proyectos Web', percentage: 0, comments: [] }
+        ];
+
+        const otherTasks = [
+            { id: 'o1', name: 'Papeles Servicio Social Hector', hours: 2, priority: 'normal', assignedDay: 6, category: 'Documentación', percentage: 0, comments: [] },
+            { id: 'o2', name: 'Clonación de Voz con Google Colab', hours: 4, priority: 'normal', assignedDay: 7, category: 'Técnico', percentage: 0, comments: [] },
+            { id: 'o3', name: 'Proyecto de Agencia para vender Páginas (procesos con IA)', hours: 24, priority: 'normal', assignedDay: 8, category: 'Proyectos Grandes', percentage: 0, comments: [] },
+            { id: 'o4', name: 'Estudio de Algoritmos para extraordinario (Semana 1)', hours: 5, priority: 'normal', assignedDay: 10, category: 'Estudio', percentage: 0, comments: [] },
+            { id: 'o5', name: 'Estudio de Algoritmos para extraordinario (Semana 2)', hours: 5, priority: 'normal', assignedDay: 17, category: 'Estudio', percentage: 0, comments: [] },
+            { id: 'o6', name: 'Estudio de Algoritmos para extraordinario (Semana 3)', hours: 5, priority: 'normal', assignedDay: 24, category: 'Estudio', percentage: 0, comments: [] },
+            { id: 'o7', name: 'Proyecto para extraordinario de Estadística Multivariada', hours: 20, priority: 'normal', assignedDay: 12, category: 'Estudio', percentage: 0, comments: [] }
+        ];
+
+        let allTasks = [...priorityTasks, ...otherTasks];
+        let currentEditingTaskId = null;
+
+        function loadTasks() {
+            const saved = localStorage.getItem('tasks');
+            if (saved) {
+                allTasks = JSON.parse(saved);
+            }
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(allTasks));
+        }
+
+        function getDateForDay(dayIndex) {
+            const date = new Date(startDate);
+            date.setDate(date.getDate() + dayIndex);
+            return date;
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: '2-digit' });
+        }
+
+        function getDaysRemaining() {
+            const today = new Date(2026, 4, 14);
+            const diff = endDate - today;
+            return Math.ceil(diff / (1000 * 60 * 60 * 24));
+        }
+
+        function openTaskModal(taskId) {
+            currentEditingTaskId = taskId;
+            const task = allTasks.find(t => t.id === taskId);
+
+            document.getElementById('modalTitle').textContent = task.name;
+            document.getElementById('percentageSlider').value = task.percentage || 0;
+            document.getElementById('commentText').value = '';
+            updatePercentageDisplay();
+
+            if (task.comments && task.comments.length > 0) {
+                document.getElementById('commentsSection').style.display = 'block';
+                document.getElementById('commentsList').innerHTML = task.comments.map(c =>
+                    `<div class="comment">${c}</div>`
+                ).join('');
+            } else {
+                document.getElementById('commentsSection').style.display = 'none';
+            }
+
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            currentEditingTaskId = null;
+        }
+
+        function updatePercentageDisplay() {
+            const percentage = document.getElementById('percentageSlider').value;
+            document.getElementById('percentageValue').textContent = percentage;
+            document.getElementById('percentageText').textContent = percentage + '%';
+            document.getElementById('percentageFill').style.width = percentage + '%';
+        }
+
+        function saveTaskDetails() {
+            const task = allTasks.find(t => t.id === currentEditingTaskId);
+            const percentage = parseInt(document.getElementById('percentageSlider').value);
+            const newComment = document.getElementById('commentText').value;
+
+            task.percentage = percentage;
+
+            if (percentage === 100) {
+                task.completed = true;
+            }
+
+            if (newComment.trim()) {
+                if (!task.comments) task.comments = [];
+                task.comments.push(newComment);
+            }
+
+            saveTasks();
+            updateStats();
+            closeModal();
+        }
+
+        function updateStats() {
+            const total = allTasks.length;
+            const completed = allTasks.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            const totalHours = allTasks.reduce((sum, t) => sum + t.hours, 0);
+            const completedHours = allTasks.filter(t => t.completed).reduce((sum, t) => sum + t.hours, 0);
+            const pendingHours = totalHours - completedHours;
+
+            const priorityTotal = allTasks.filter(t => t.priority === 'high').length;
+            const priorityCompleted = allTasks.filter(t => t.priority === 'high' && t.completed).length;
+
+            // Calcular progreso promedio en porcentaje
+            const avgPercentage = allTasks.length > 0 ?
+                Math.round(allTasks.reduce((sum, t) => sum + (t.percentage || 0), 0) / allTasks.length) : 0;
+
+            const tasksPercent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            const hoursPercent = totalHours > 0 ? Math.round((completedHours / totalHours) * 100) : 0;
+            const priorityPercent = priorityTotal > 0 ? Math.round((priorityCompleted / priorityTotal) * 100) : 0;
+            const overallPercent = Math.round((tasksPercent + hoursPercent + avgPercentage) / 3);
+
+            // Métricas
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('totalHours').textContent = totalHours + 'h';
+            document.getElementById('completedHours').textContent = completedHours + 'h';
+
+            // Porcentajes
+            document.getElementById('tasksPercent').textContent = tasksPercent + '%';
+            document.getElementById('hoursPercent').textContent = hoursPercent + '%';
+            document.getElementById('priorityPercent').textContent = priorityPercent + '%';
+            document.getElementById('overallPercent').textContent = overallPercent + '%';
+
+            // Barras de progreso
+            document.getElementById('tasksProgressBar').style.width = tasksPercent + '%';
+            document.getElementById('hoursProgressBar').style.width = hoursPercent + '%';
+            document.getElementById('priorityProgressBar').style.width = priorityPercent + '%';
+            document.getElementById('overallProgressBar').style.width = overallPercent + '%';
+
+            // Resumen rápido
+            const pendingPriorityCount = allTasks.filter(t => t.priority === 'high' && !t.completed).length;
+            const daysRemaining = getDaysRemaining();
+            const dailyAverage = daysRemaining > 0 ? Math.round(pendingHours / daysRemaining * 10) / 10 : 0;
+
+            document.getElementById('pendingPriorityCount').textContent = pendingPriorityCount;
+            document.getElementById('pendingHoursDisplay').textContent = pendingHours + 'h';
+            document.getElementById('daysRemaining').textContent = daysRemaining + ' días';
+            document.getElementById('dailyAverage').textContent = dailyAverage + 'h/día';
+
+            // Gráfico
+            updateChart(completed, pending, completedHours, pendingHours);
+
+            // Tareas pendientes prioritarias
+            renderPendingPriority();
+
+            // Secciones
+            renderSections();
+
+            // Recomendación
+            updateRecommendation(tasksPercent, hoursPercent, pendingHours, daysRemaining, dailyAverage, overallPercent);
+        }
+
+        let mainChart;
+
+        function updateChart(completed, pending, completedHours, pendingHours) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+
+            if (mainChart) mainChart.destroy();
+
+            mainChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tareas Completadas', 'Tareas Pendientes'],
+                    datasets: [
+                        {
+                            label: 'Tareas',
+                            data: [completed, pending],
+                            backgroundColor: ['#4caf50', '#e74c3c'],
+                            borderColor: 'white',
+                            borderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPendingPriority() {
+            const container = document.getElementById('pendingPriority');
+            const pending = allTasks.filter(t => t.priority === 'high' && !t.completed);
+
+            if (pending.length === 0) {
+                container.innerHTML = '<div class="empty-state">✓ ¡Todas completadas!</div>';
+                return;
+            }
+
+            container.innerHTML = pending.map(task => {
+                const date = formatDate(getDateForDay(task.assignedDay));
+                const percentage = task.percentage || 0;
+                return `
+                    <div class="pending-item">
+                        <div style="flex: 1;">
+                            <div class="pending-name">${task.name}</div>
+                            <div class="pending-info">📅 ${date} | ⏱️ ${task.hours}h | ${percentage}%</div>
+                        </div>
+                        <div class="pending-checkbox" onclick="toggleTask('${task.id}')">${task.completed ? '✓' : ''}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSections() {
+            const container = document.getElementById('sectionsContainer');
+            const categories = {};
+
+            allTasks.forEach(task => {
+                if (!categories[task.category]) {
+                    categories[task.category] = [];
+                }
+                categories[task.category].push(task);
+            });
+
+            container.innerHTML = Object.keys(categories).map(category => {
+                const tasks = categories[category];
+                const completed = tasks.filter(t => t.completed).length;
+                const total = tasks.length;
+                const completedHours = tasks.filter(t => t.completed).reduce((sum, t) => sum + t.hours, 0);
+                const totalHours = tasks.reduce((sum, t) => sum + t.hours, 0);
+                const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                return `
+                    <div class="section">
+                        <div class="section-header">
+                            <div class="section-title">${category}</div>
+                            <div class="section-stats">
+                                <span>${completed}/${total} tareas</span>
+                                <span>${completedHours}/${totalHours}h</span>
+                                <div class="section-progress-bar">
+                                    <div class="section-progress-fill" style="width: ${percent}%"></div>
+                                </div>
+                                <span>${percent}%</span>
+                            </div>
+                        </div>
+                        <div class="section-content">
+                            ${tasks.map(task => {
+                                const date = formatDate(getDateForDay(task.assignedDay));
+                                const percentage = task.percentage || 0;
+                                return `
+                                    <div class="task-item ${task.completed ? 'completed' : ''} ${task.priority === 'high' ? 'priority-high' : ''}" onclick="openTaskModal('${task.id}')">
+                                        <div class="task-checkbox ${task.completed ? 'checked' : ''}" onclick="event.stopPropagation(); toggleTask('${task.id}')">${task.completed ? '✓' : ''}</div>
+                                        <div class="task-content">
+                                            <div class="task-name">${task.name}</div>
+                                            <div class="task-meta">
+                                                <span class="task-date">📅 ${date}</span>
+                                                <span class="task-hours">⏱️ ${task.hours}h</span>
+                                                <span class="task-progress">${task.completed ? '✓ Completada' : percentage + '% Avance'}</span>
+                                            </div>
+                                            <div class="task-mini-progress">
+                                                <div class="task-mini-fill" style="width: ${Math.max(percentage, task.completed ? 100 : 0)}%"></div>
+                                            </div>
+                                        </div>
+                                        <button class="task-edit-icon" title="Editar detalles">✎</button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTask(taskId) {
+            const task = allTasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    task.percentage = 100;
+                }
+                saveTasks();
+                updateStats();
+            }
+        }
+
+        function updateRecommendation(tasksPercent, hoursPercent, pendingHours, daysRemaining, dailyAverage, overallPercent) {
+            const card = document.getElementById('recommendationCard');
+            const text = document.getElementById('recommendation');
+
+            let message = '';
+            let className = '';
+
+            if (tasksPercent === 100) {
+                message = '🎉 ¡Excelente! Has completado todas tus tareas. Puedes repasar o avanzar en proyectos de largo plazo.';
+                className = '';
+            } else if (overallPercent >= 75) {
+                message = `✅ ¡Casi listo! Vas al ${overallPercent}% de progreso general. Solo quedan ${pendingHours}h. Termina en ${Math.ceil(pendingHours / dailyAverage)} días al ritmo actual.`;
+                className = '';
+            } else if (overallPercent >= 50) {
+                message = `⚠️ A mitad de camino. Vas al ${overallPercent}% de progreso general. Necesitas ${dailyAverage}h/día para completar en ${daysRemaining} días. Acelera el ritmo.`;
+                className = 'warning';
+            } else {
+                message = `🚨 Hay que comenzar ya. Solo llevas ${overallPercent}% de avance general. Necesitas ${Math.round(pendingHours / daysRemaining * 10) / 10}h/día. ¡Prioriza las tareas urgentes!`;
+                className = 'danger';
+            }
+
+            card.className = 'recommendation-card ' + className;
+            text.textContent = message;
+        }
+
+        // Inicializar
+        loadTasks();
+        updateStats();
+
+        // Cerrar modal al hacer clic afuera
+        document.getElementById('taskModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
